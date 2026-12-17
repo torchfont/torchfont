@@ -27,10 +27,13 @@ class LoadGlyph(Transform):
         GlyphRef,
     )
 
-    def __init__(self, location: Literal["default", "random"] = "default") -> None:
+    def __init__(
+        self,
+        location: Literal["default", "random", "random_instance"] = "default",
+    ) -> None:
         super().__init__()
-        if location not in ("default", "random"):
-            msg = "location must be 'default' or 'random'"
+        if location not in ("default", "random", "random_instance"):
+            msg = "location must be 'default', 'random', or 'random_instance'"
             raise ValueError(msg)
         self.location = location
 
@@ -48,11 +51,12 @@ class LoadGlyph(Transform):
     ) -> CodepointData | GlyphIdData | Outline:
         """Load one referenced glyph using the shared parameters."""
         ref = inpt if isinstance(inpt, GlyphRef) else inpt.ref
-        requested_location = (
-            None
-            if self.location == "default"
-            else _random_location(ref, params["seed"])
-        )
+        if self.location == "default":
+            requested_location = None
+        elif self.location == "random":
+            requested_location = _random_location(ref, params["seed"])
+        else:
+            requested_location = _random_instance_location(ref, params["seed"])
         (raw_types, raw_coords), location_items, axis_values = _torchfont.load_glyph(
             ref.font.path,
             ref.font.face_index,
@@ -95,6 +99,15 @@ def _random_location(ref: GlyphRef, seed: int) -> dict[str, float]:
             torch.empty(()).uniform_(minimum, maximum, generator=generator).item()
         )
     return location
+
+
+def _random_instance_location(ref: GlyphRef, seed: int) -> dict[str, float] | None:
+    instances = _torchfont.variation_instances(ref.font.path, ref.font.face_index)
+    if not instances:
+        return None
+    generator = torch.Generator().manual_seed(seed)
+    index = int(torch.randint(len(instances), (), generator=generator).item())
+    return dict(instances[index])
 
 
 __all__ = ["LoadGlyph"]

@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use skrifa::MetadataProvider;
 
 use crate::font::{map_font_file, parse_font_ref};
-use crate::transform::load::load_glyph as load;
+use crate::transform::load::{load_glyph as load, variation_instances as font_variation_instances};
 
 #[pyfunction]
 pub(crate) fn variation_axes(
@@ -29,6 +29,15 @@ pub(crate) fn variation_axes(
             })
             .collect())
     })
+}
+
+#[pyfunction]
+pub(crate) fn variation_instances(
+    py: Python<'_>,
+    path: PathBuf,
+    face_index: u32,
+) -> PyResult<Vec<Vec<(String, f32)>>> {
+    Ok(py.detach(|| font_variation_instances(&path, face_index))?)
 }
 
 type LoadedGlyphArrays<'py> = (
