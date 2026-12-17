@@ -25,7 +25,7 @@ class Transform(nn.Module):
         """Transform one selected input using parameters from ``make_params``."""
         raise NotImplementedError
 
-    def forward(self, *inputs: object) -> object:  # ty: ignore[invalid-mutable-override]
+    def forward(self, *inputs: object) -> object:
         """Transform supported inputs and preserve their enclosing structure."""
         inpt = inputs if len(inputs) > 1 else inputs[0]
         flat_inputs, tree_spec = tree_flatten(inpt)

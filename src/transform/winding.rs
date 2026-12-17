@@ -60,10 +60,7 @@ pub(crate) fn winding_from_even_odd(outline: &BezPath) -> BezPath {
                     .get_or_insert_with(|| {
                         build_skia_path(contours[outer].1)
                             .try_make_scale((SKIA_SCALE, SKIA_SCALE))
-                            .map(|mut path| {
-                                path.set_fill_type(PathFillType::EvenOdd);
-                                path
-                            })
+                            .map(|path| path.with_fill_type(PathFillType::EvenOdd))
                     })
                     .as_ref()
                     .is_some_and(|path| {

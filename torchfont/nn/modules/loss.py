@@ -37,7 +37,7 @@ class OutlineLoss(nn.Module):
         self.coordinate_weight = coordinate_weight
         self.reduction = reduction
 
-    def forward(  # ty: ignore[invalid-mutable-override]
+    def forward(
         self,
         type_logits: Tensor,
         coordinate_prediction: Tensor,

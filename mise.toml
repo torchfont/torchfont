@@ -1,4 +1,4 @@
-min_version = "2026.6.14"
+min_version = "2026.12.10"
 
 [tools]
 uv = "latest"
@@ -147,7 +147,7 @@ sources = [
 outputs = [
   'torchfont/_torchfont*.{% if os() == "windows" %}pyd{% else %}so{% endif %}',
 ]
-depends = ["system-deps", "check"]
+depends = ["check"]
 run = "uv run --locked --no-sync maturin develop --locked --release"
 
 [tasks.test]
@@ -189,4 +189,4 @@ sources = [
 ]
 outputs = ["docs/.vitepress/dist/index.html"]
 depends = ["npm-sync"]
-run = "npm run docs:build"
+run = "npm run build"
