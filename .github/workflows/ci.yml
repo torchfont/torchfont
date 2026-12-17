@@ -120,7 +120,7 @@ jobs:
         uses: PyO3/maturin-action@v1.51.0
         with:
           target: ${{ matrix.platform.target }}
-          args: --locked --release --out dist
+          args: --locked --release --out dist -i python3.10
           before-script-linux: . .github/scripts/install-linux-deps.sh ${{ matrix.platform.target }}
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
           manylinux: auto
