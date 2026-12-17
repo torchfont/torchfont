@@ -40,7 +40,7 @@ class TransformPipeline(torch.nn.Module):
             ]
         )
 
-    def forward(  # ty: ignore[invalid-mutable-override]
+    def forward(
         self, sample: CodepointSample
     ) -> tuple[Tensor, Tensor, Tensor, int, int, float | None]:
         data = cast("CodepointData[Outline]", self.prepare_outline(sample))

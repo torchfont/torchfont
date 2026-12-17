@@ -33,4 +33,4 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm run docs:build
+      - run: npm run build
