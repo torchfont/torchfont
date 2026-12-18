@@ -120,6 +120,10 @@ def variation_axes(
     path: str,
     face_index: int,
 ) -> list[tuple[str, float, float, float]]: ...
+def variation_instances(
+    path: str,
+    face_index: int,
+) -> list[list[tuple[str, float]]]: ...
 
 LATIN_CORE: list[int]
 LATIN_KERNEL: list[int]

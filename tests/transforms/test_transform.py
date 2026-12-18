@@ -11,6 +11,7 @@ from torchfont import (
     FontRef,
     GlyphRef,
     Outline,
+    _torchfont,
 )
 from torchfont.transforms import (
     Compose,
@@ -324,7 +325,10 @@ def test_load_glyph_repr_contains_location_policy() -> None:
 
 
 def test_load_glyph_rejects_invalid_location_policy() -> None:
-    with pytest.raises(ValueError, match="location must be 'default' or 'random'"):
+    with pytest.raises(
+        ValueError,
+        match="location must be 'default', 'random', or 'random_named_instance'",
+    ):
         LoadGlyph(location="invalid")  # ty: ignore[invalid-argument-type]
 
 
@@ -413,3 +417,33 @@ def test_load_glyph_preserves_nested_glyph_ref_inputs() -> None:
     assert isinstance(output, dict)
     assert isinstance(output["letters"], tuple)
     assert all(isinstance(item, Outline) for item in output["letters"])
+
+
+def test_load_glyph_random_named_instance_samples_from_fvar_instances() -> None:
+    path = "tests/fonts/source-serif/SourceSerif4Variable-Roman.ttf"
+    font = FontRef(path, 0)
+    expected_instances = [
+        dict(inst) for inst in _torchfont.variation_instances(path, 0)
+    ]
+    assert expected_instances
+
+    samples = [
+        CodepointSample(GlyphRef(font, glyph_id(path, character)), ord(character), 0, i)
+        for i, character in enumerate(("A", "B"))
+    ]
+    output = LoadGlyph(location="random_named_instance")(samples)
+
+    assert isinstance(output, list)
+    assert all(isinstance(item, CodepointData) for item in output)
+    assert output[0].location == output[1].location
+    assert output[0].location in expected_instances
+    assert output[0].weight == output[0].location["wght"]
+    assert output[0].optical_size == output[0].location["opsz"]
+
+
+def test_load_glyph_random_named_instance_uses_default_on_static_font() -> None:
+    sample = _glyph_sample()
+    output = LoadGlyph(location="random_named_instance")(sample)
+    assert isinstance(output, CodepointData)
+    assert isinstance(output.data, Outline)
+    assert output.location == {}

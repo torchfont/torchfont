@@ -25,6 +25,30 @@ const REGISTERED_AXIS_TAGS: [Tag; 5] = [
 
 type LoadedGlyph = (BezPath, Vec<VariationSetting>, [f32; 5]);
 
+pub(crate) fn variation_instances(
+    path: &Path,
+    face_index: u32,
+) -> Result<Vec<Vec<(String, f32)>>, Error> {
+    let data = map_font_file(path)?;
+    let font = parse_font_ref(&data[..], path, face_index)?;
+    let axis_tags: Vec<String> = font
+        .axes()
+        .iter()
+        .map(|axis| axis.tag().to_string())
+        .collect();
+    Ok(font
+        .named_instances()
+        .iter()
+        .map(|instance| {
+            axis_tags
+                .iter()
+                .cloned()
+                .zip(instance.user_coords())
+                .collect()
+        })
+        .collect())
+}
+
 pub(crate) fn load_glyph(
     path: &Path,
     face_index: u32,
@@ -123,11 +147,16 @@ mod tests {
         font::{map_font_file, parse_font_ref},
     };
 
-    use super::{load_glyph, registered_axis_values};
+    use super::{load_glyph, registered_axis_values, variation_instances};
 
     fn test_font() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("tests/fonts/source-sans/SourceSans3-Regular.ttf")
+    }
+
+    fn variable_test_font() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fonts/source-serif/SourceSerif4Variable-Roman.ttf")
     }
 
     fn glyph_id_for(path: &Path, codepoint: u32) -> u32 {
@@ -167,5 +196,20 @@ mod tests {
             ],
         );
         assert_eq!(values, [700.0, 75.0, 0.5, -10.0, 12.0]);
+    }
+
+    #[test]
+    fn lists_named_instances_for_variable_and_static_fonts() {
+        let static_instances = variation_instances(&test_font(), 0).unwrap();
+        assert!(static_instances.is_empty());
+
+        let var_instances = variation_instances(&variable_test_font(), 0).unwrap();
+        assert!(!var_instances.is_empty());
+        assert!(var_instances.iter().all(|inst| !inst.is_empty()));
+        assert!(
+            var_instances
+                .iter()
+                .all(|inst| inst.iter().any(|(tag, _)| tag == "wght"))
+        );
     }
 }
