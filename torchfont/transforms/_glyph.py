@@ -29,11 +29,11 @@ class LoadGlyph(Transform):
 
     def __init__(
         self,
-        location: Literal["default", "random", "random_instance"] = "default",
+        location: Literal["default", "random", "random_named_instance"] = "default",
     ) -> None:
         super().__init__()
-        if location not in ("default", "random", "random_instance"):
-            msg = "location must be 'default', 'random', or 'random_instance'"
+        if location not in ("default", "random", "random_named_instance"):
+            msg = "location must be 'default', 'random', or 'random_named_instance'"
             raise ValueError(msg)
         self.location = location
 
@@ -56,7 +56,7 @@ class LoadGlyph(Transform):
         elif self.location == "random":
             requested_location = _random_location(ref, params["seed"])
         else:
-            requested_location = _random_instance_location(ref, params["seed"])
+            requested_location = _random_named_instance_location(ref, params["seed"])
         (raw_types, raw_coords), location_items, axis_values = _torchfont.load_glyph(
             ref.font.path,
             ref.font.face_index,
@@ -101,7 +101,9 @@ def _random_location(ref: GlyphRef, seed: int) -> dict[str, float]:
     return location
 
 
-def _random_instance_location(ref: GlyphRef, seed: int) -> dict[str, float] | None:
+def _random_named_instance_location(
+    ref: GlyphRef, seed: int
+) -> dict[str, float] | None:
     instances = _torchfont.variation_instances(ref.font.path, ref.font.face_index)
     if not instances:
         return None

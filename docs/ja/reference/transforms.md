@@ -42,8 +42,10 @@ outline = data.data
 入力構造を保ったまま読み込みます。
 `CodepointSample` は `CodepointData[Outline]` に、`GlyphIdSample` は `GlyphIdData[Outline]` に、
 参照単体は `Outline` になります。
-`LoadGlyph` は、`location="random"` を指定しない限り Face の Default Location を使います。
-Random Policy では、一回の呼び出しに含まれる同じ Face の Glyph は同じ Location を使います。
+`LoadGlyph` は、`location="random"` または `location="random_named_instance"` を指定しない限り
+Face の Default Location を使います。`"random"` は各軸を一様にサンプリングし、
+`"random_named_instance"` は Face の Named Instance から一つを選びます。
+どちらの Random Policy でも、一回の呼び出しに含まれる同じ Face の Glyph は同じ Location を使います。
 独立した Location が必要な入力には `LoadGlyph` を個別に適用してください。Static Face では
 空の位置になります。Dataset Sample の出力は Location を保存し、並列な `weight`、`width`、
 `italic`、`slant`、`optical_size` Target も解決します。

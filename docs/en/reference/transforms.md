@@ -44,8 +44,11 @@ outline = data.data
 nested input while preserving its structure. A
 `CodepointSample` becomes `CodepointData[Outline]`, a `GlyphIdSample` becomes
 `GlyphIdData[Outline]`, and a bare reference becomes `Outline`.
-`LoadGlyph` uses the face's default location unless `location="random"` is set.
-With the random policy, glyphs from the same face in one call use the same
+`LoadGlyph` uses the face's default location unless `location="random"` or
+`location="random_named_instance"` is set. `"random"` samples every axis
+uniformly, and `"random_named_instance"` picks one of the face's named
+instances.
+With either random policy, glyphs from the same face in one call use the same
 location. Apply `LoadGlyph` separately to inputs that need independent
 locations. A static face uses an empty location. Dataset sample outputs record
 the location and also resolve the parallel `weight`, `width`, `italic`, `slant`,
