@@ -1,5 +1,5 @@
 use kurbo::{BezPath, CubicBez, Line, ParamCurve, PathSeg, Point, QuadBez, Vec2};
-use smallvec::{SmallVec, smallvec};
+use smallvec::SmallVec;
 
 use crate::outline::{subpath_is_closed, subpath_segments, subpath_start};
 use crate::transform::curves::{TOLERANCE, cubic_farthest_fit_inside};
@@ -71,10 +71,10 @@ fn tangent_ratio((end_tan, start_tan): (Vec2, Vec2)) -> Option<f64> {
     Some(len_start / len_end)
 }
 
-fn compute_split_ts(segments: &[PathSeg]) -> Option<SmallVec<[f64; 8]>> {
+fn compute_split_ts(segments: &[PathSeg]) -> Option<SmallVec<f64, 8>> {
     let mut prod_ratio = 1.0_f64;
     let mut sum_ratio = 1.0_f64;
-    let mut ts_unnorm: SmallVec<[f64; 8]> = smallvec![1.0_f64];
+    let mut ts_unnorm: SmallVec<f64, 8> = SmallVec::from([1.0]);
     for pair in segments.windows(2) {
         prod_ratio *= tangent_ratio(junction_tangents(pair[0], pair[1])?)?;
         sum_ratio += prod_ratio;
